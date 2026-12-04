@@ -12,3 +12,8 @@ Operator confirmed V3.0.4C offline operation; no exact Windows test log or commi
 ## V3.0.5C2 — cloud diagnostics
 - Operator 137/137 Windows regression; disabled deploy and secrets confirmed. Initial activation briefly returned 503 for authenticated unsupported intent; next run confirmed 401 unauthorized, 400 unsupported, 403 browser disabled and both secret names. Authorized live request returned generation_unavailable. Root cause unknown; no production readiness claim.
 - Preserve authentication, catalog, quota, disabled config default and browser restrictions. Bind default fetch to globalThis for Worker compatibility; return only fixed diagnostic categories for provider HTTP status, setup, timeout/network, upstream JSON, incomplete generation and citation/response validation. No raw provider error body, stack, secrets or request content in diagnostic output. No automatic retries or fallback. Live cloud test pending.
+
+## V3.0.5C3 — Workers-compatible redirects
+- Operator commit 321d36a: 144/144 regression PASS; live call network_error; gateway disabled by failure handler.
+- Cloudflare Request documentation (https://developers.cloudflare.com/workers/runtime-apis/request/) explicitly states redirect:error is unsupported and throws before fetch. Existing code used that mode. Replace with manual and explicitly reject all 3xx and opaque redirects, no follow-up request or location exposure. Other auth, secrets, quotas, model and diagnostics unchanged.
+- Three new Node tests cover exact fixed endpoint/manual mode, all common redirects and opaque redirect refusal. Live Cloudflare verification pending; this fixes a documented incompatibility, not proof of end-to-end success.

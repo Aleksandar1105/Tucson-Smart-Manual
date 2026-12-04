@@ -37,7 +37,9 @@ export async function handle(req,env,fetcher=(...args)=>globalThis.fetch(...args
  const payload={systemInstruction:{parts:[{text:'Answer in literary Macedonian. Use only the supplied evidence. Preserve source year, standard vs optional equipment, and provisional applicability. Cite supplied IDs for all factual claims. If evidence is insufficient, return insufficient with empty claims.'}]},contents:[{role:'user',parts:[{text:JSON.stringify({question:entry.question,evidence:entry.evidence})}]}],generationConfig:{temperature:0.1,maxOutputTokens:2048,responseMimeType:'application/json',responseSchema:schema}};
  signal=AbortSignal.timeout(45000);
  phase='provider_fetch';
- const r=await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',redirect:'error',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),signal});
+ const r=await fetcher(`https://generativelanguage.googleapis.com/v1beta/models/${MODEL}:generateContent`,{method:'POST',redirect:'manual',headers:{'x-goog-api-key':env.GEMINI_API_KEY,'Content-Type':'application/json'},body:JSON.stringify(payload),signal});
+ // Workers rejects redirect:error; manual mode never forwards the API key.
+ if((r.status>=300&&r.status<400)||r.type==='opaqueredirect')return error(502,'provider_unavailable','redirect_blocked');
  if(!r.ok)return error(r.status===429?429:502,'provider_unavailable',Number.isInteger(r.status)&&r.status>=100&&r.status<=599?'upstream_'+r.status:'upstream_unknown');
  phase='provider_json';
  const data=await r.json(),c=data?.candidates?.[0];
