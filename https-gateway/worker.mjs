@@ -1,4 +1,5 @@
 import {catalog} from './catalog.mjs';
+import {sessionStorage} from './mobile-session.mjs';
 import {mobileRoute} from './mobile-router.mjs';
 export const MODEL='gemini-3.5-flash-lite';
 export const DAILY=20, MINUTE=3;
@@ -23,7 +24,7 @@ export async function budgetStatus(storage,now=Date.now()){
  const day=Math.floor(now/86400000),minute=Math.floor(now/60000),r=await storage.get('budget');
  return {day,minute,dayCount:r?.day===day?r.dayCount:0,minuteCount:r?.day===day&&r.minute===minute?r.minuteCount:0,dailyLimit:DAILY,minuteLimit:MINUTE};
 }
-export class Quota {constructor(ctx){this.storage=ctx.storage}async fetch(req){const path=new URL(req.url).pathname;if(path==='/status'&&req.method==='GET')return json(200,await budgetStatus(this.storage));if(path!=='/reserve'||req.method!=='POST')return error(405,'method');return (await reserve(this.storage))?json(200,{allowed:true}):error(429,'budget_exhausted')}}
+export class Quota {constructor(ctx){this.storage=ctx.storage}async fetch(req){const path=new URL(req.url).pathname;if(path.startsWith('/session/'))return sessionStorage(req,this.storage);if(path==='/status'&&req.method==='GET')return json(200,await budgetStatus(this.storage));if(path!=='/reserve'||req.method!=='POST')return error(405,'method');return (await reserve(this.storage))?json(200,{allowed:true}):error(429,'budget_exhausted')}}
 const sleep=(ms,signal)=>new Promise((resolve,reject)=>{
  if(signal.aborted){reject(signal.reason);return}
  const aborted=()=>{clearTimeout(timer);reject(signal.reason)};

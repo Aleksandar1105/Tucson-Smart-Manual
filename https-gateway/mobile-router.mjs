@@ -1,3 +1,4 @@
+import {sessionRoute} from './mobile-session.mjs';
 import {assets} from './mobile-assets.mjs';
 import {catalog} from './catalog.mjs';
 const labels={fuel:'Резервоар за гориво',dct:'Степени на 7DCT',svm:'Камера 360° (SVM)',wireless:'Безжично полнење',tyres:'Димензии на гуми','heated-wheel':'Греење на волан','heated-seats':'Греење на предни седишта',ambient:'Амбиентално осветлување',hda:'Highway Driving Assist (HDA)',hud:'Head-up дисплеј (HUD)',sunroof:'Панорамски покрив',boot:'Капацитет на багажник',wheelbase:'Меѓуоскино растојание'};
@@ -8,11 +9,13 @@ export async function mobileRoute(req,env,handle){
  const u=new URL(req.url);if(!u.pathname.startsWith('/mobile/'))return handle(req,env);
  if(u.protocol!=='https:')return reject(403,'https_required');
  if(u.search)return reject(404,'not_found');
- if(u.pathname==='/mobile/ask'){
+ if(['/mobile/ask','/mobile/session/activate','/mobile/session/status','/mobile/session/logout'].includes(u.pathname)){
   if(req.method!=='POST')return reject(405,'method');
   if(req.headers.get('origin')!==u.origin||req.headers.get('x-tucson-mobile')!=='1'||(req.headers.has('sec-fetch-site')&&req.headers.get('sec-fetch-site')!=='same-origin'))return reject(403,'browser_disabled');
+  if(u.pathname!=='/mobile/ask')return sessionRoute(req,env,u.pathname.split('/').pop());
   // Explicit same-origin gate above; existing auth, quota, body validation and AI path remain authoritative.
   const h=new Headers();for(const k of ['authorization','content-type']){const v=req.headers.get(k);if(v!==null)h.set(k,v)}
+  if(!h.has('authorization')){const session=await sessionRoute(req,env,'status');if(!session.ok)return session;h.set('authorization','Bearer '+env.ACCESS_TOKEN)}
   return handle(new Request(new URL('/ask',u),{method:'POST',headers:h,body:req.body,duplex:'half'}),env);
  }
  if(req.method!=='GET')return reject(405,'method');
