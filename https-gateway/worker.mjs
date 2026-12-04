@@ -1,4 +1,5 @@
 import {catalog} from './catalog.mjs';
+import {mobileRoute} from './mobile-router.mjs';
 export const MODEL='gemini-3.5-flash-lite';
 export const DAILY=20, MINUTE=3;
 const json=(status,data)=>new Response(JSON.stringify(data),{status,headers:{'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer'}});
@@ -84,4 +85,4 @@ export async function handle(req,env,fetcher=(...args)=>globalThis.fetch(...args
  return error(502,'generation_unavailable',code);
  }
 }
-export default {fetch:(req,env)=>handle(req,env)};
+export default {fetch:(req,env)=>mobileRoute(req,env,handle)};
