@@ -1,4 +1,4 @@
-// Generated from the hash-checked local V3.0.4C resolver; reviewed factual paraphrases only.
+// Reviewed factual paraphrases; original pilot records preserved.
 export const catalog = {
   "fuel": {
     "question": "Колкав е капацитетот на резервоарот?",
@@ -276,6 +276,279 @@ export const catalog = {
       "claims": [
         {
           "text": "Наведеното меѓуоскино растојание е 2.680 mm.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "torque": {
+    "question": "Колкав е максималниот обртен момент на 7DCT 2WD MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The local MY2026 dealer table lists 265 Nm at 1500–4500 rpm for the automatic 7DCT versions."
+      }
+    ],
+    "fitment": "listed_specification",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Според спецификацијата MY2026, максималниот обртен момент кај 7DCT е 265 Nm при 1.500–4.500 вртежи во минута.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "consumption": {
+    "question": "Колкава е комбинираната WLTP потрошувачка за 7DCT 2WD MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The MY2026 local dealer table lists combined WLTP fuel consumption of 7 L/100 km for automatic 7DCT 2WD. Real driving consumption is not established by this figure."
+      }
+    ],
+    "fitment": "listed_specification",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "За 7DCT 2WD е наведена комбинирана WLTP потрошувачка од 7 l/100 km. Реалната потрошувачка не е утврдена со оваа вредност.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "dimensions": {
+    "question": "Кои се наведените надворешни димензии на Tucson MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The local MY2026 dealer specification lists maximum length 4510 mm, width 1865 mm and height 1650 mm."
+      }
+    ],
+    "fitment": "listed_specification",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Наведените максимални димензии се: должина 4.510 mm, ширина 1.865 mm и висина 1.650 mm.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "clearance": {
+    "question": "Колкава е најмалата висина од земја според спецификацијата MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The local MY2026 dealer specification lists minimum ground clearance as 170 mm."
+      }
+    ],
+    "fitment": "listed_specification",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Според спецификацијата, најмалото растојание од подлогата е 170 mm.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "scc": {
+    "question": "Дали SCC е наведен во Premium MY2026 со DCT?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The dealer MY2026 specification lists navigation-based Smart Cruise Control in Premium only for DCT. This is an equipment listing, not operating instructions."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Во Premium MY2026 е наведен SCC (паметен темпомат поврзан со навигацијата), само кај DCT. Ова е потврда на наведена опрема, а не упатство за ракување.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "bca": {
+    "question": "Во кој пакет MY2026 е наведен BCA за DCT?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The dealer MY2026 specification lists Blind-spot Collision rear Avoidance assist (BCA) under Impression additions, only for DCT. It does not establish individual vehicle fitment."
+      }
+    ],
+    "fitment": "higher_trim",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "BCA е наведен како дополнителна опрема во Impression, само кај DCT, а не како стандард во Premium. Опремата на конкретното возило не е потврдена.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "rcca": {
+    "question": "Во кој пакет MY2026 е наведен RCCA за DCT?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The dealer MY2026 specification lists Rear Cross-traffic Collision-Avoidance Assist (RCCA) under Impression additions, only for DCT. Individual fitment is not confirmed."
+      }
+    ],
+    "fitment": "higher_trim",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "RCCA е наведен во Impression, само кај DCT, а не како стандард во Premium. Опремата на конкретното возило не е потврдена.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "rear-climate": {
+    "question": "Дали Premium MY2026 има независно подесување на температурата за задните седишта?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The MY2026 dealer specification lists independent rear-seat temperature adjustment in Premium additions."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Во Premium е наведено независно подесување на температурата за задните седишта.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "ventilated-seats": {
+    "question": "Во кој пакет MY2026 е наведена вентилација на предните седишта?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The dealer MY2026 specification lists ventilated front seats under Impression additions, not standard Premium equipment."
+      }
+    ],
+    "fitment": "higher_trim",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Вентилацијата на предните седишта е наведена во Impression, а не како стандардна опрема на Premium. Опремата на конкретното возило не е потврдена.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "parking-sensors": {
+    "question": "Дали се наведени предни и задни паркинг сензори во Premium MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The MY2026 dealer specification lists front and rear parking sensors under Style equipment; Premium includes the lower trim equipment through Vision."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Предните и задните паркинг сензори се наведени во Style, чија опрема се наследува преку Vision во Premium.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "rear-camera": {
+    "question": "Дали Premium MY2026 има задна паркинг камера според спецификацијата?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The MY2026 dealer specification lists a rear parking camera under Style equipment inherited by Premium via Vision. This is not the 360-degree SVM system."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Задната паркинг камера е наведена во Style и се наследува во Premium преку Vision. Ова не е системот SVM со приказ од 360 степени.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "instrument-display": {
+    "question": "Колкав е дигиталниот екран на инструменталната табла за Premium MY2026?",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The local MY2026 dealer specification lists a 12.3-inch digital instrument cluster under Vision additions inherited by Premium."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Дигиталната инструментална табла од 12,3 инчи е наведена во Vision и се наследува во Premium.",
+          "sources": [
+            "MK-MY26:PDF-2"
+          ]
+        }
+      ]
+    }
+  },
+  "tpms": {
+    "question": "Дали Premium MY2026 има TPMS според спецификацијата? Не наведувај препорачан притисок.",
+    "evidence": [
+      {
+        "id": "MK-MY26:PDF-2",
+        "text": "The local MY2026 dealer specification lists TPMS under Style equipment inherited by Premium via Vision. No recommended tyre pressure is established by this listing."
+      }
+    ],
+    "fitment": "listed_standard",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "TPMS, систем за следење на притисокот во гумите, е наведен во Style и се наследува во Premium. Овој запис не утврдува препорачан притисок.",
           "sources": [
             "MK-MY26:PDF-2"
           ]
