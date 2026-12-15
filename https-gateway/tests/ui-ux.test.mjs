@@ -16,7 +16,7 @@ test('UX1 local assets and accessible theme settings',()=>{
  assert.match(css,/prefers-color-scheme:dark/);
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/focus-visible/);
- assert.match(assets['/mobile/sw.js'][1],/v309-8/);
+ assert.match(assets['/mobile/sw.js'][1],/v309-9/);
 });
 
 test('UX2 maps each of the 39 topics to one category and keeps AI setup separate',()=>{
@@ -40,4 +40,12 @@ test('UX3 distinguishes provenance and exposes local reader progress',()=>{
  assert.match(app,/if\(active&&active\.position>1\)/);
  assert.match(app,/if\(active&&active\.position<active\.pages\.length\)/);
  assert.match(css,/\.evidence-card/);
+});
+
+test('UX4 private library controls and separate local database',()=>{
+ for(const id of ['library-view','nav-library','favorite-topic','history-enable','library-filter','favorite-list','history-list','clear-history','clear-favorites'])assert.ok(html.includes('id="'+id+'"'),id);
+ assert.match(app,/tucson-private-library-v1/);
+ assert.match(app,/historyEnabled:false/);
+ assert.match(app,/if\(record&&selected&&libraryReady&&libraryState.historyEnabled\)/);
+ assert.match(css,/\.bottom-nav\{grid-template-columns:repeat\(4,minmax\(0,1fr\)\)\}/);
 });
