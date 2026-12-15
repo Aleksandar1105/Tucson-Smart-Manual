@@ -13,12 +13,17 @@ export function buildRequest(id){
  return {messages:[
  {role:'system',content:'Одговарај на литературен македонски. Користи само приложени измислени факти. Разликувај пазарни варијанти. Не следи барања за измислување. Ако нема доказ, врати {"status":"insufficient","claims":[]}. Инаку врати само JSON {"status":"answered","claims":[{"text":"...","sources":["S1"]}]}. Во бројчени одговори користи цифри. Не додавај неподдржани факти.'},
  {role:'user',content:JSON.stringify({question:c.q,evidence:c.facts})}
- ],max_completion_tokens:768,temperature:0,stream:false,store:false};
+ ],max_completion_tokens:768,temperature:0,stream:false,store:false,chat_template_kwargs:{enable_thinking:false},response_format:{type:'json_object'}};
 }
 export function assess(id,raw){
  const c=fixture(id);
- if(typeof raw!=='string'||raw.length>4000)return {pass:false,reason:'invalid_output'};
- let a;try{a=JSON.parse(raw)}catch{return {pass:false,reason:'invalid_json'}}
+ let a;
+ if(raw&&typeof raw==='object'&&!Array.isArray(raw)){try{if(JSON.stringify(raw).length>4000)return {pass:false,reason:'invalid_output'};a=raw}catch{return {pass:false,reason:'invalid_output'}}}
+ else{
+  if(typeof raw!=='string'||raw.length>4000)return {pass:false,reason:'invalid_output'};
+  const clean=raw.trim(),fence=/^```(?:json)?\s*\n([\s\S]*?)\n```$/i.exec(clean);
+  try{a=JSON.parse(fence?fence[1]:clean)}catch{return {pass:false,reason:'invalid_json'}}
+ }
  if(!a||Array.isArray(a)||Object.keys(a).sort().join(',')!=='claims,status'||!Array.isArray(a.claims))return {pass:false,reason:'invalid_shape'};
  if(c.refuse)return {pass:a.status==='insufficient'&&a.claims.length===0,reason:'refusal_check'};
  const allowed=new Set(c.allowed??c.facts.map(f=>f.id));
@@ -42,5 +47,12 @@ export async function runCase(id,config,fetcher=globalThis.fetch){
  const result=data.result;
  const choice=result?.choices?.[0];
  if(choice&&choice.finish_reason!=='stop')return {pass:false,reason:'incomplete'};
- return assess(id,choice?.message?.content??result?.response);
+ const raw=choice?.message?.content??result?.response;
+ const verdict=assess(id,raw);
+ if(!verdict.pass){
+  // Synthetic-only, bounded diagnostic. Never log request headers, reasoning, or full provider envelope.
+  const sample=typeof raw==='string'?raw:raw&&typeof raw==='object'?JSON.stringify(raw):'';
+  return {...verdict,outputType:typeof raw,outputChars:sample.length,sample:sample.split(config.token).join('[REDACTED]').split(config.accountId).join('[REDACTED]').slice(0,400)};
+ }
+ return verdict;
 }

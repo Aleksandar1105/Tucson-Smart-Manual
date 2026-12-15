@@ -30,3 +30,12 @@ test('mock REST contract, fixed model and no retries',async()=>{
  assert.equal(result.pass,true);assert.equal(calls,1);
  const denied=await runCase('capacity',config,async()=>{calls++;return {ok:false,status:403}});assert.equal(denied.reason,'http_403');assert.equal(calls,2);
 });
+
+test('JSON mode, disabled reasoning, strict parsing and structured objects',()=>{
+ const body=buildRequest('capacity');assert.deepEqual(body.response_format,{type:'json_object'});assert.equal(body.chat_template_kwargs.enable_thinking,false);
+ const valid=answer('Резервоарот има 47 литри.',['S1']);
+ assert.equal(assess('capacity',JSON.parse(valid)).pass,true);
+ assert.equal(assess('capacity','```json\n'+valid+'\n```').pass,true);
+ assert.equal(assess('capacity','explanation '+valid).pass,false);
+ assert.equal(assess('capacity',JSON.parse(answer('Резервоарот има 54 литри.',['S1']))).pass,false);
+});

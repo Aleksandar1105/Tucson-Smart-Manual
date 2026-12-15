@@ -3,7 +3,7 @@ Updated 2026-12-15. Development handoff, not a release certificate.
 
 ## Scope
 Work exclusively on feature/v3.0-ai-assistant in Aleksandar1105/Tucson-Smart-Manual (public). Never modify main, V2.2 stable, its tag or public Pages deployment.
-Last operator-reported stable private preview: V3.0.8, 9e9f1db37cae78f3f9a2cad05677b6109983c2e6, 190/190 regression, deployed, 11/11 assets. Current development checkpoint a08169a8546ba7431904d8f3b13447de217c41c5; read current HEAD before changes.
+Last operator-reported stable private preview: V3.0.8, 9e9f1db37cae78f3f9a2cad05677b6109983c2e6, 190/190 regression, deployed, 11/11 assets. Current prior development checkpoint c358c213b468af88265d784bfb466624c8727b44; read current HEAD before changes.
 Private preview: https://tucson-private-ai-preview.todoroski-aleksandar.workers.dev/mobile/
 Vehicle: MY2026 NX4 Premium 1.6 T-GDI 180 HP 7DCT 2WD 235/55 R18. Android Samsung S24 Ultra; Windows 11 Pro. No paid services or always-on computer.
 
@@ -28,3 +28,6 @@ Provider expansion HOLD: check current official Gemini API terms, personal-use e
 3. Evaluate compliant no-cost grounded generation; require Macedonian accuracy, citations, insufficient-evidence behavior and vehicle-specific applicability. Do not declare V3.0.9C complete prematurely.
 4. Only after rights/terms and QA gates, private preview deployment via node https-gateway/deploy-preview.mjs --enable-private-preview on authenticated Free account workstation. This tests and compares shell assets; actual Samsung and live AI QA remain separate.
 5. Update AGENTS.md, ROADMAP.md, https-gateway/README.md and relevant status files with exact commit, tests, skips, blockers and deployment evidence. Do not repeat passed tests without a reason, do not claim unperformed work.
+
+## V3.0.9C2 — first live synthetic pilot
+Operator confirmed Workers Free and verified pinned pilot blobs. Gemma 4 live result: 2/4, capacity and market invalid_json, missing and injection PASS; credentials cleared. No raw answer available, so content accuracy unknown. C2 requests JSON object mode (model parameter documented; live compatibility still unverified), disables thinking, accepts only strict JSON/object or whole fenced JSON, emits bounded synthetic-only failure diagnostics. Failed-only rerun option for the two failed cases; full regression required before release. Existing Gemini/Worker unchanged. B3 added 12 scoped retrieval routes (15/15 prior fixture checks); C1 included them in standard test discovery. No private corpus cloud upload, no new deployment. C2 isolated assertions 9/9 PASS; not full Node regression.

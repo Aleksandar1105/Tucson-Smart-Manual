@@ -1,6 +1,7 @@
 // Run only after confirming Workers Free and no paid overage. Never paste credentials in chat.
 import {MODEL,caseIds,runCase} from './cloudflare-pilot.mjs';
-if(process.argv.length!==3||process.argv[2]!=='--confirmed-free-plan'){
+const onlyFailed=process.argv[3]==='--failed-only';
+if(!(process.argv.length===3||process.argv.length===4&&onlyFailed)||process.argv[2]!=='--confirmed-free-plan'){
  console.error('Requires explicit --confirmed-free-plan after checking the account plan.');process.exitCode=1;
 }else{
  const config={freePlanConfirmed:true,accountId:process.env.CLOUDFLARE_ACCOUNT_ID,token:process.env.CLOUDFLARE_AI_TOKEN};
@@ -8,12 +9,13 @@ if(process.argv.length!==3||process.argv[2]!=='--confirmed-free-plan'){
  else{
   console.log('Synthetic-only model: '+MODEL);
   let passed=0;
-  for(const id of caseIds()){
+  const ids=onlyFailed?caseIds().filter(id=>id==='capacity'||id==='market'):caseIds();
+  for(const id of ids){
    const r=await runCase(id,config);
    console.log(JSON.stringify({id,...r}));if(r.pass)passed++;
    else if(/^(http_|network_|provider_)/.test(r.reason))break;
   }
-  console.log('Structural/numeric PASS '+passed+'/'+caseIds().length+'; human Macedonian and factual review required.');
-  if(passed!==caseIds().length)process.exitCode=1;
+  console.log('Structural/numeric PASS '+passed+'/'+ids.length+'; human Macedonian and factual review required.');
+  if(passed!==ids.length)process.exitCode=1;
  }
 }
