@@ -59,3 +59,13 @@ Operator confirmed V3.0.4C offline operation; no exact Windows test log or commi
 ## V3.0.7D — short question recognition
 - Adds reviewed short aliases for downhill, SCC operation and dehumidification; exact matching and rejection of unknown/mixed inputs remain. Shows manual hits on the unified submit when a local source is loaded. Hides activation fields during active session. Bumps offline shell cache. No changes to provider, quota, session or corpus storage.
 - Six isolated resolver smoke assertions passed. Full regression, Cloudflare deployment and Android QA pending. No unrestricted semantic generation.
+
+## V3.0.8 private mobile release candidate
+
+Run `node https-gateway/deploy-preview.mjs --enable-private-preview` on the authenticated operator workstation after pulling the development branch. This runs both test suites, deploys the enabled private Worker and compares 11 public shell resources byte for byte. Failure after deployment leaves the Worker as deployed. It does not call Gemini. The local test of this deployment script used simulated Wrangler and HTTP responses.
+
+The mobile app accepts two independently verified user-provided JSON files under Мои документи. EU-MY25 contains 649 pages and MK-MY26 contains two. IndexedDB remains opt-in per document. Existing EU-MY25 storage uses the same key. The header distinguishes saved copies from memory-only imports. Clearing browser data removes saved copies. The reader displays extracted text, which can omit illustrations and lose table alignment. Use the original PDF for full context. Never use while driving.
+
+Local topic answers and optional Gemini claims link to source pages. The EU manual also supports automatic lexical search. Topic selection, exact reviewed aliases, Latin transliterations and bounded short phrases resolve to 29 intents. Equipment and operational scope are separate. Only explicit AI requests send an intent. Unsupported questions stay local. Offline availability depends on the cached shell and local files. No credentials, document contents or user questions were added to the deployment.
+
+The previous V3.0.7D snapshot failed the old v307c cache assertion. This version updates that test and exercises the app with simulated DOM, IndexedDB, provider and network. Node 24 passed 190/190 tests including the two original local JSON files and V2.2 image fixtures. The optional two-file test skips when files are absent. Physical Android update, offline relaunch and live AI checks for this revision remain pending. No public promotion.
