@@ -16,7 +16,7 @@ test('UX1 local assets and accessible theme settings',()=>{
  assert.match(css,/prefers-color-scheme:dark/);
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/focus-visible/);
- assert.match(assets['/mobile/sw.js'][1],/v309-9/);
+ assert.match(assets['/mobile/sw.js'][1],/v309-10/);
 });
 
 test('UX2 maps each of the 39 topics to one category and keeps AI setup separate',()=>{

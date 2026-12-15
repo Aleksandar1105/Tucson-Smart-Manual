@@ -1,6 +1,5 @@
 // Run explicitly from an authenticated Wrangler workstation. No API keys or document uploads.
 import {spawnSync} from 'node:child_process';
-import {readdirSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {setTimeout as delay} from 'node:timers/promises';
 import {mobileRoute} from './mobile-router.mjs';
@@ -14,8 +13,7 @@ function run(cmd,args,cwd){
  if(result.status!==0)throw Error('Command failed: '+cmd);
 }
 if(process.argv[2]!=='--enable-private-preview')throw Error('Explicit --enable-private-preview argument required');
-const tests=['tests','https-gateway/tests'].flatMap(dir=>readdirSync(root+dir).filter(p=>p.endsWith('.test.mjs')).map(p=>dir+'/'+p));
-run(process.execPath,['--test',...tests],root);
+run(process.execPath,['https-gateway/release-qa.mjs'],root);
 const windows=process.platform==='win32';
 if(windows)run('cmd.exe',['/d','/c','npx.cmd --yes wrangler@4 deploy --var ENABLED:YES'],gateway);
 else run('npx',['--yes','wrangler@4','deploy','--var','ENABLED:YES'],gateway);
