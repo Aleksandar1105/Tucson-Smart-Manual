@@ -16,7 +16,7 @@ test('UX1 local assets and accessible theme settings',()=>{
  assert.match(css,/prefers-color-scheme:dark/);
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/focus-visible/);
- assert.match(assets['/mobile/sw.js'][1],/v309-7/);
+ assert.match(assets['/mobile/sw.js'][1],/v309-8/);
 });
 
 test('UX2 maps each of the 39 topics to one category and keeps AI setup separate',()=>{
@@ -30,4 +30,14 @@ test('UX2 maps each of the 39 topics to one category and keeps AI setup separate
  assert.match(html,/<section id="contextual-ai" hidden>/);
  assert.match(css,/\.bottom-nav\{position:fixed/);
  assert.match(app,/showView\('documents'\);doc.settings.open=true/);
+});
+
+test('UX3 distinguishes provenance and exposes local reader progress',()=>{
+ for(const id of ['reader-scope','reader-progress','reader-count','page-error'])assert.ok(html.includes('id="'+id+'"'));
+ assert.match(html,/ПРОВЕРЕН ЛОКАЛЕН ОДГОВОР/);assert.match(html,/ОРИГИНАЛНИ ИЗВАДОЦИ/);
+ assert.match(html,/AI прераскажување на проверени факти/);
+ assert.match(app,/reader-progress'\)\.value=n/);
+ assert.match(app,/if\(active&&active\.position>1\)/);
+ assert.match(app,/if\(active&&active\.position<active\.pages\.length\)/);
+ assert.match(css,/\.evidence-card/);
 });

@@ -29,7 +29,7 @@ import {catalog} from '../catalog.mjs';
 const moduleFrom=src=>import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
 const {resolveQuestion}=await moduleFrom(assets['/mobile/search.js'][1]);
 const {topics}=await moduleFrom(await (await mobileRoute(new Request('https://example.test/mobile/data.js'),{},assert.fail)).text());
-function launch(db,online){
+function launch(db,online,manualReader=readManual){
  const requests=[];
  function element(){return {children:[],value:'',textContent:'',addEventListener(name,fn){this['on'+name]=fn},
   append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[];this.textContent=''},
@@ -37,7 +37,7 @@ function launch(db,online){
  const nodes=new Map([...assets['/mobile/'][1].matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
  const el=id=>{assert.ok(nodes.has(id),id);return nodes.get(id)};
  const context={document:{getElementById:el,createElement:element},window:element(),navigator:{onLine:online},
-  indexedDB:db,topics,resolveQuestion,readManual,searchManual,sourceConflicts,manualStore,Blob,AbortSignal,AbortController,setTimeout,clearTimeout,
+  indexedDB:db,topics,resolveQuestion,readManual:manualReader,searchManual,sourceConflicts,manualStore,Blob,AbortSignal,AbortController,setTimeout,clearTimeout,
   fetch:async(url,options)=>{
    requests.push([url,options.body]);
    if(url==='/mobile/ask')return Response.json({answer:catalog[JSON.parse(options.body).intent].local});
@@ -185,4 +185,16 @@ test('UX2 online action is contextual and local-only topics never enable AI',asy
  type('ECM mirror');assert.equal(el('contextual-ai').hidden,true);assert.equal(el('ask').disabled,true);
  type('Темпомат');assert.equal(el('contextual-ai').hidden,false);assert.equal(el('ask').disabled,false);
  await el('ask').onclick();assert.deepEqual(requests[1],['/mobile/ask','{"intent":"scc-operation"}']);
+});
+
+test('UX3 reader handles navigation and invalid page numbers offline',async()=>{
+ const db=fakeDB();await manualStore(db,'MK-MY26').save(new Blob(['synthetic']));
+ const {el,type,requests}=launch(db,false,async()=>[{page:1,text:'Synthetic page one',printedPage:'i'},{page:2,text:'Synthetic page two',printedPage:'ii'}]);
+ await waitFor(()=>el('saved').textContent.includes('MK-MY26'));type('Колку литри има резервоарот');
+ const ref=el('claims').children[1].children[0];assert.match(ref.title,/PDF страница 2/);ref.onclick();
+ assert.equal(el('reader-progress').value,2);assert.equal(el('next').disabled,true);
+ el('prev').onclick();assert.equal(el('reader-progress').value,1);
+ el('page').valueAsNumber=3;el('jump').onsubmit({preventDefault(){}});assert.equal(el('page-error').hidden,false);
+ el('page').valueAsNumber=2;el('jump').onsubmit({preventDefault(){}});assert.equal(el('page-error').hidden,true);
+ el('close').onclick();assert.equal(el('reader-progress').value,0);assert.equal(el('page-text').textContent,'');assert.deepEqual(requests,[]);
 });
