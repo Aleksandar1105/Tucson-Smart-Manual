@@ -556,4 +556,89 @@ export const catalog = {
       ]
     }
   }
+,
+
+  "downhill-dct": {
+    "question": "Што наведува европското упатство MY25 за возење напред по надолнина со DCT? Наведи ги ограничувањата за N, пониска брзина и лизгав пат. Не потврдувај применливост за конкретно MY2026.",
+    "evidence": [
+      {
+        "id": "EU-MY25:PDF-306",
+        "text": "The MY25 manual driving guidance warns against selecting N while moving because engine braking is lost. For forward travel on a slope select the forward driving position."
+      },
+      {
+        "id": "EU-MY25:PDF-308",
+        "text": "The MY25 DCT section describes using manual mode and a lower gear on descents to help manage speed without excessive brake use. It warns against abrupt engine braking on slippery surfaces."
+      }
+    ],
+    "fitment": "provisional",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Европското упатство MY25 предупредува да не се преминува во N додека возилото се движи, бидејќи се губи моторното сопирање.",
+          "sources": [
+            "EU-MY25:PDF-306"
+          ]
+        },
+        {
+          "text": "Во делот за DCT е опишана можност за рачен режим и понизок степен на пренос при спуштање, за полесна контрола на брзината. На лизгав пат треба да се избегнува нагло моторно сопирање. Провери го точниот режим и предупредувањата во упатството за твоето MY2026; ова не е потврда за конкретниот менувач.",
+          "sources": [
+            "EU-MY25:PDF-308"
+          ]
+        }
+      ]
+    }
+  },
+  "scc-operation": {
+    "question": "Како е опишано основното функционирање на SCC во европското упатство MY25? Објасни одржување брзина и растојание, ограничувања на кривини и наклони; не потврдувај точни команди или применливост за MY2026.",
+    "evidence": [
+      {
+        "id": "EU-MY25:PDF-448",
+        "text": "The MY25 SCC description says the system maintains a selected speed when the road ahead is clear and may adjust speed to maintain the selected following distance when a vehicle is ahead."
+      },
+      {
+        "id": "EU-MY25:PDF-457",
+        "text": "The manual warns SCC may miss vehicles on bends or slopes and may accelerate or decelerate unexpectedly. The driver must adjust speed and use the pedals as road conditions require."
+      }
+    ],
+    "fitment": "provisional",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Според европското упатство MY25, SCC ја одржува зададената брзина кога нема возило напред и може да ја приспособува брзината за одржување на избраното растојание.",
+          "sources": [
+            "EU-MY25:PDF-448"
+          ]
+        },
+        {
+          "text": "На кривини и наклони системот може да не го препознае возилото напред и неочекувано да ја промени брзината. Возачот останува одговорен за безбедната брзина и растојание. Точните команди и применливоста за MY2026 треба да се проверат.",
+          "sources": [
+            "EU-MY25:PDF-457"
+          ]
+        }
+      ]
+    }
+  },
+  "auto-dehumidify": {
+    "question": "Што прави функцијата Auto dehumidify ако е вградена според европското упатство MY25? Не изедначувај ја со After-Blow, не потврдувај ја за конкретно MY2026.",
+    "evidence": [
+      {
+        "id": "EU-MY25:PDF-255",
+        "text": "For equipped vehicles, the MY25 Auto dehumidify description switches recirculated air to fresh intake after roughly 5–30 minutes depending on outside temperature, to improve air quality and reduce misting. The exact feature availability is not established for MY26."
+      }
+    ],
+    "fitment": "provisional",
+    "local": {
+      "status": "answered",
+      "claims": [
+        {
+          "text": "Во европското упатство MY25, ако е вградена функцијата Auto dehumidify, рециркулацијата автоматски се заменува со внес на надворешен воздух по приближно 5–30 минути, зависно од надворешната температура. Целта е подобар воздух и помало замаглување. Не е потврдено дека твоето MY2026 ја има оваа функција.",
+          "sources": [
+            "EU-MY25:PDF-255"
+          ]
+        }
+      ]
+    }
+  }
 };
