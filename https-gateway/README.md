@@ -69,3 +69,7 @@ The mobile app accepts two independently verified user-provided JSON files under
 Local topic answers and optional Gemini claims link to source pages. The EU manual also supports automatic lexical search. Topic selection, exact reviewed aliases, Latin transliterations and bounded short phrases resolve to 29 intents. Equipment and operational scope are separate. Only explicit AI requests send an intent. Unsupported questions stay local. Offline availability depends on the cached shell and local files. No credentials, document contents or user questions were added to the deployment.
 
 The previous V3.0.7D snapshot failed the old v307c cache assertion. This version updates that test and exercises the app with simulated DOM, IndexedDB, provider and network. Node 24 passed 190/190 tests including the two original local JSON files and V2.2 image fixtures. The optional two-file test skips when files are absent. Physical Android update, offline relaunch and live AI checks for this revision remain pending. No public promotion.
+
+## V3.0.9B2 — 2026-12-15
+- 43accdf0 repairs the printed-page extractor; a08169a8 extends offline multilingual retrieval and two known market-configuration discrepancy notices; fa02caec adds AGENTS.md handoff.
+- 15 isolated JS checks PASS; complete Node regression with all three private files and Android QA pending. No deployment. Provider expansion held pending terms, privacy, source rights and free personal-use eligibility. Existing 29-topic gateway, session and quota unchanged. See AGENTS.md for source hashes and next gates.

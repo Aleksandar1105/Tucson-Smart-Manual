@@ -57,3 +57,7 @@ No API keys in source, browser bundles, or public Git history. Local model downl
 - Implemented offline text reading and citation navigation for both local sources, automatic EU retrieval, independent storage controls and Macedonian question variants. The cloud service remains limited to 29 reviewed intents.
 - 190/190 local checks passed with original fixtures. Deployment verification rehearsed with mocked services. See https-gateway/README.md for details.
 - Remaining release checks include the real Worker update, Samsung offline relaunch and a live cited response. Preserve V2.2 and keep all source files private. MY25 applicability to MY26 and redistribution rights remain unconfirmed.
+
+## V3.0.9B2 — 2026-12-15
+- 43accdf0 repairs the printed-page extractor; a08169a8 extends offline multilingual retrieval and two known market-configuration discrepancy notices; fa02caec adds AGENTS.md handoff.
+- 15 isolated JS checks PASS; complete Node regression with all three private files and Android QA pending. No deployment. Provider expansion held pending terms, privacy, source rights and free personal-use eligibility. Existing 29-topic gateway, session and quota unchanged. See AGENTS.md for source hashes and next gates.
