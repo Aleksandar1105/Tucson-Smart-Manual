@@ -140,3 +140,26 @@ test('all three original hash-pinned sources, counts and offline third-source re
  assert.ok(await manualStore(db,'EU-MY25').load());assert.ok(await manualStore(db,'MK-MY26').load());
  assert.deepEqual(offline.requests,[]);
 });
+
+test('ten new reviewed facts remain local even with an active online session',async()=>{
+ const {el,type,requests}=launch(fakeDB(),true);await delay(5);
+ assert.equal(el('activation-fields').hidden,true);
+ const newQuestions=['Дали има греење на ретровизорите','ECM mirror','ISOFIX','Детска брава','Rain sensor','Spare wheel','Shift by wire','Drive mode','Rear seat split','E-call'];
+ for(const q of newQuestions){
+  type(q);assert.equal(el('result').hidden,false,q);assert.equal(el('ask').disabled,true,q);
+  assert.match(el('topic').value,/^local-/);
+  assert.equal(el('claims').children[1].children[0].textContent,'MK-MY26:PDF-2');
+  await el('ask').onclick();
+  assert.equal(requests.length,1);
+ }
+ type('Темпомат');assert.equal(el('ask').disabled,false);await el('ask').onclick();
+ assert.deepEqual(requests[1],['/mobile/ask','{"intent":"scc-operation"}']);
+});
+test('39 merged topics resolve without alias collisions; local facts cite dealer page only',()=>{
+ const src=assets['/mobile/app.js'][1];
+ const local=JSON.parse(src.match(/const localExtraTopics = (.*);/)[1]);
+ const merged={...topics,...local};
+ assert.equal(Object.keys(topics).length,29);assert.equal(Object.keys(local).length,10);assert.equal(Object.keys(merged).length,39);
+ for(const [id,t] of Object.entries(merged))for(const alias of t.aliases)assert.equal(resolveQuestion(alias,merged),id,alias);
+ for(const t of Object.values(local))assert.deepEqual(t.claims.flatMap(c=>c.sources),['MK-MY26:PDF-2']);
+});
