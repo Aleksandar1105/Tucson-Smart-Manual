@@ -30,7 +30,7 @@ for(let i=0;i<6;i++){
    const live=await fetch(origin+path,{redirect:'error',cache:'no-store',signal:AbortSignal.timeout(12000)});
    if(!live.ok||!Buffer.from(await live.arrayBuffer()).equals(Buffer.from(await expected.arrayBuffer())))throw Error(path);
   }));
-  console.log('V3.0.8 private preview verified. Static files: '+paths.length+'/'+paths.length);
+  console.log('V3.0.9 private preview verified. Static files: '+paths.length+'/'+paths.length);
   console.log(origin+'/mobile/');
   break;
  }catch{

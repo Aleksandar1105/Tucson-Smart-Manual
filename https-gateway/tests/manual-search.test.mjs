@@ -76,7 +76,7 @@ test('private files, automatic search, offline restore, citations, paging and re
  await waitFor(()=>el('saved').textContent.includes('MK-MY26')&&el('saved').textContent.includes('EU-MY25'));
  for(const [q,page] of [['Надолнина',308],['Темпомат',448]]){
   offline.type(q);await waitFor(()=>el('manual-results').children.length);
-  const first=el('manual-results').children[0];
+  const first=el('manual-results').children.find(x=>x.children[0].textContent.startsWith('EU-MY25:'));
   assert.ok(first.children[0].textContent.includes('PDF-'+page));
   first.children[2].onclick();assert.equal(el('page').value,page);
   el('next').onclick();assert.equal(el('page').value,page+1);
@@ -100,3 +100,5 @@ async function waitFor(fn){
  for(let i=0;i<150;i++){if(fn())return;await delay(15)}
  assert.fail('state change timed out');
 }
+
+test('third document independent and marked as US-only candidate evidence',async()=>{const db=fakeDB();const a=manualStore(db,'EU-MY25'),b=manualStore(db,'MK-MY26'),c=manualStore(db,'MK-US25');await a.save(new Blob(['EU']));await b.save(new Blob(['MK']));await c.save(new Blob(['US']));await c.remove();assert.equal(await c.load(),undefined);assert.equal(await (await a.load()).text(),'EU');assert.equal(await (await b.load()).text(),'MK');const p={page:25,text:'Притисок во гумите',normalized:'притисок во гумите'};for(const q of ['притисок во гумите','pritisok vo gumite','tire pressure'])assert.equal(searchManual(q,[p],null,'MK-US25')[0].source,'MK-US25:PDF-25');assert.equal(searchManual('After-Blow',[p],null,'MK-US25').length,0)});
