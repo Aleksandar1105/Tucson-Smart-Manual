@@ -1,0 +1,12 @@
+# Private manual documents: never force-add these to public Git.
+.tucson-local/
+*.pdf
+*.PDF
+EU-MY25.json
+MK-MY26.json
+MK-US25.json
+MK-US25.qa.json
+__pycache__/
+*.pyc
+.env*
+.dev.vars*
