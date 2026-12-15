@@ -1,5 +1,5 @@
 import {test} from 'node:test';import assert from 'node:assert/strict';import {assets} from '../mobile-assets.mjs';import {mobileRoute} from '../mobile-router.mjs';
-const {readManual,searchManual}=await import('data:text/javascript;base64,'+Buffer.from(assets['/mobile/manual-search.js'][1]).toString('base64'));
+const {readManual,searchManual,sourceConflicts}=await import('data:text/javascript;base64,'+Buffer.from(assets['/mobile/manual-search.js'][1]).toString('base64'));
 const pages=[{page:308,printedPage:'6-34',text:'When driving downhill, use a lower gear. Dual clutch transmission.',normalized:'when driving downhill use a lower gear dual clutch transmission'},{page:450,printedPage:'7-78',text:'Smart Cruise Control and set speed.',normalized:'smart cruise control and set speed'},{page:255,printedPage:'5-113',text:'Auto dehumidify and fresh air.',normalized:'auto dehumidify and fresh air'}];
 test('bilingual context requires both concepts',()=>{assert.equal(searchManual('Како да возам по надолнина со 7DCT?',pages)[0].page,308);assert.equal(searchManual('Smart Cruise Control',pages)[0].page,450);assert.deepEqual(searchManual('Како да возам по надолнина со темпомат?',pages),[]);assert.equal(searchManual('Како да го проверам моторното масло?',[{page:560,text:'Engine oil level',normalized:'engine oil level'}])[0].page,560)});
 test('unsupported feature names not mapped to other functions',()=>{for(const q of ['After-Blow','Scheduled Ventilation','Кој е главниот град на Марс?',null,'x'.repeat(301)])assert.deepEqual(searchManual(q,pages),[])});
@@ -37,7 +37,7 @@ function launch(db,online){
  const nodes=new Map([...assets['/mobile/'][1].matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
  const el=id=>{assert.ok(nodes.has(id),id);return nodes.get(id)};
  const context={document:{getElementById:el,createElement:element},window:element(),navigator:{onLine:online},
-  indexedDB:db,topics,resolveQuestion,readManual,searchManual,manualStore,Blob,AbortSignal,AbortController,setTimeout,clearTimeout,
+  indexedDB:db,topics,resolveQuestion,readManual,searchManual,sourceConflicts,manualStore,Blob,AbortSignal,AbortController,setTimeout,clearTimeout,
   fetch:async(url,options)=>{
    requests.push([url,options.body]);
    if(url==='/mobile/ask')return Response.json({answer:catalog[JSON.parse(options.body).intent].local});
@@ -102,3 +102,41 @@ async function waitFor(fn){
 }
 
 test('third document independent and marked as US-only candidate evidence',async()=>{const db=fakeDB();const a=manualStore(db,'EU-MY25'),b=manualStore(db,'MK-MY26'),c=manualStore(db,'MK-US25');await a.save(new Blob(['EU']));await b.save(new Blob(['MK']));await c.save(new Blob(['US']));await c.remove();assert.equal(await c.load(),undefined);assert.equal(await (await a.load()).text(),'EU');assert.equal(await (await b.load()).text(),'MK');const p={page:25,text:'Притисок во гумите',normalized:'притисок во гумите'};for(const q of ['притисок во гумите','pritisok vo gumite','tire pressure'])assert.equal(searchManual(q,[p],null,'MK-US25')[0].source,'MK-US25:PDF-25');assert.equal(searchManual('After-Blow',[p],null,'MK-US25').length,0)});
+
+test('EU search supports Latin Macedonian queries and extra terminology',()=>{
+ const p=(page,text)=>({page,text,normalized:text.toLowerCase()});
+ for(const q of ['Темпомат','tempomat','smart cruise control'])assert.equal(searchManual(q,[p(448,'Turning on smart cruise control')])[0].page,448);
+ for(const q of ['притисок во гумите','pritisok vo gumite','tire pressure'])assert.equal(searchManual(q,[p(40,'Tyre pressure monitoring system')])[0].page,40);
+ assert.equal(searchManual('auto hold',[p(330,'Auto hold')])[0].page,330);
+ for(const q of ['AfterBlow','after-blow','scheduled ventilation'])assert.deepEqual(searchManual(q,[p(255,'Automatic drying')]),[]);
+});
+test('source mismatch warnings require relevant local source anchors',()=>{
+ const docs=[{id:'MK-MY26',pages:[{page:1,text:'7DCT'},{page:2,text:'235/55R18'}]},{id:'MK-US25',pages:[{page:263,text:'осум брзини'},{page:586,text:'235/60 R18'}]}];
+ assert.deepEqual(sourceConflicts('menuvach',docs)[0].refs,['MK-MY26:PDF-1','MK-US25:PDF-263']);
+ assert.deepEqual(sourceConflicts('gumi',docs)[0].refs,['MK-MY26:PDF-2','MK-US25:PDF-586']);
+ assert.deepEqual(sourceConflicts('гуми',docs.slice(0,1)),[]);
+ assert.deepEqual(sourceConflicts('клима',docs),[]);
+});
+const allIds=['EU-MY25','MK-MY26','MK-US25'];
+const allAvailable=await Promise.all(allIds.map(id=>access(privatePath(id)).then(()=>true,()=>false)));
+test('all three original hash-pinned sources, counts and offline third-source restore',{skip:!allAvailable.every(Boolean)},async()=>{
+ const db=fakeDB();
+ for(const [i,id] of allIds.entries()){
+  const blob=new Blob([await readFile(privatePath(id))]);
+  const pages=await readManual(blob,id);
+  assert.equal(pages.length,[649,2,612][i]);
+  await manualStore(db,id).save(blob);
+ }
+ const offline=launch(db,false);
+ await waitFor(()=>allIds.every(id=>offline.el('saved').textContent.includes(id)));
+ offline.type('pritisok vo gumite');
+ await waitFor(()=>!offline.el('source-conflicts').hidden);
+ assert.ok(offline.el('source-conflicts').children.some(n=>n.textContent==='MK-US25:PDF-586'));
+ offline.el('mkus-read').onclick();
+ assert.match(offline.el('page-title').textContent,/MK-US25/);
+ offline.el('close').onclick();
+ await offline.el('mkus-clear').onclick();
+ await waitFor(()=>!offline.el('saved').textContent.includes('MK-US25'));
+ assert.ok(await manualStore(db,'EU-MY25').load());assert.ok(await manualStore(db,'MK-MY26').load());
+ assert.deepEqual(offline.requests,[]);
+});
