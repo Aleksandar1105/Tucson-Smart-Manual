@@ -5,10 +5,98 @@ test('bilingual context requires both concepts',()=>{assert.equal(searchManual('
 test('unsupported feature names not mapped to other functions',()=>{for(const q of ['After-Blow','Scheduled Ventilation','Кој е главниот град на Марс?',null,'x'.repeat(301)])assert.deepEqual(searchManual(q,pages),[])});
 test('results carry page provenance, bounded count, excerpts and exclude index',()=>{const result=searchManual('темпомат',[...pages,...Array.from({length:8},(_,i)=>({...pages[1],page:460+i})),{...pages[1],page:640}]);assert.equal(result.length,4);assert.equal(result[0].source,'EU-MY25:PDF-450');assert.ok(result.every(x=>x.excerpt.length<=322&&x.page<639))});
 test('untrusted files rejected before parsing',async()=>{await assert.rejects(readManual(new Blob(['{"sourceId":"EU-MY25"}'])),/source_hash_mismatch/);await assert.rejects(readManual(new Blob([])),/invalid_file/)});
-test('manual search and optional store are offline and never transmit imported files',async()=>{for(const path of ['/mobile/manual-search.js','/mobile/manual-store.js']){const r=await mobileRoute(new Request('https://example.test'+path),{},()=>assert.fail('api'));assert.equal(r.status,200);assert.doesNotMatch(await r.text(),/fetch\(|localStorage|sessionStorage/);assert.ok(assets['/mobile/sw.js'][1].includes(path))}const js=assets['/mobile/app.js'][1].split('// Private manual search:')[1];assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage/);assert.match(js,/textContent=h\.excerpt/);assert.match(js,/await readManual\(blob\)/);assert.match(js,/if\(remember\)\{await manualStore\(\).save\(file\)/);assert.match(js,/manualStore\(\).remove/);assert.match(js,/searchManual\(\$\('question'\).value/)});
+test('manual search and optional store are offline and never transmit imported files',async()=>{for(const path of ['/mobile/manual-search.js','/mobile/manual-store.js']){const r=await mobileRoute(new Request('https://example.test'+path),{},()=>assert.fail('api'));assert.equal(r.status,200);assert.doesNotMatch(await r.text(),/fetch\(|localStorage|sessionStorage/);assert.ok(assets['/mobile/sw.js'][1].includes(path))}const js=assets['/mobile/app.js'][1].split('// Private manual search:')[1];assert.doesNotMatch(js,/fetch\(|localStorage|sessionStorage/);assert.match(js,/textContent=h\.excerpt/);assert.match(js,/await readManual\(data,id\),true/);assert.match(js,/if\(save\)await store\(\).save/);assert.match(js,/store\(\).remove/);assert.match(js,/searchManual\(\$\('question'\).value/)});
 test('downhill search ranks the actual descent paragraph, not parking or generic downshift',()=>{const p=(page,text)=>({page,text,normalized:text.toLowerCase()});const hits=searchManual('Како да возам по надолнина со 7DCT?', [p(306,'When driving uphill or downhill always shift to D. Engine braking.'),p(308,'Dual clutch transmission. When driving downhill use manual shift mode and a lower gear.'),p(310,'Dual clutch transmission. Downshift to a lower gear. Engine braking.'),p(312,'Dual clutch transmission. When parking on an incline avoid rolling downhill.')]);assert.deepEqual(hits.map(x=>x.page),[308,306]);assert.match(hits[0].excerpt,/When driving downhill/)});
 test('SCC overview prefers operational guidance to display and incidental references',()=>{const p=(page,text)=>({page,text,normalized:text.toLowerCase()});assert.equal(searchManual('Како работи паметниот темпомат?',[p(451,'Smart cruise control display and set speed.'),p(448,'Turning on smart cruise control. If there is no vehicle in front, the set speed will be maintained.')])[0].page,448)});
 const {manualStore}=await import('data:text/javascript;base64,'+Buffer.from(assets['/mobile/manual-store.js'][1]).toString('base64'));
 function fakeDB(){const data=new Map();let created=false;return {open(){const req={};queueMicrotask(()=>{req.result={objectStoreNames:{contains:()=>created},createObjectStore:()=>{created=true},close(){},transaction(name,mode){const tx={objectStore(){const op=(fn)=>{const r={};queueMicrotask(()=>{r.result=fn();r.onsuccess?.();tx.oncomplete?.()});return r};return {get:k=>op(()=>data.get(k)),put:(v,k)=>op(()=>{data.set(k,v);return k}),delete:k=>op(()=>data.delete(k))}}};return tx}};if(!created)req.onupgradeneeded?.();req.onsuccess?.()});return req}}}
 test('opt-in blob survives new store instance and explicit removal; restored data must be revalidated',async()=>{const db=fakeDB(),blob=new Blob(['invalid example']);assert.equal(await manualStore(db).load(),undefined);await manualStore(db).save(blob);const stored=await manualStore(db).load();assert.equal(await stored.text(),'invalid example');await assert.rejects(readManual(stored),/source_hash_mismatch/);await manualStore(db).remove();assert.equal(await manualStore(db).load(),undefined)});
 test('unavailable storage and oversized file fail closed',async()=>{await assert.rejects(manualStore(null).load(),/storage_unavailable/);assert.throws(()=>manualStore(fakeDB()).save(new Blob([])),/invalid_blob/)});
+
+test('dealer and manual storage are independent and reject unknown keys',async()=>{
+ const db=fakeDB(),a=manualStore(db),b=manualStore(db,'MK-MY26');
+ await a.save(new Blob(['EU']));await b.save(new Blob(['MK']));
+ assert.equal(await (await a.load()).text(),'EU');
+ await a.remove();assert.equal(await (await b.load()).text(),'MK');
+ await assert.rejects(readManual(await b.load(),'MK-MY26'),/source_hash_mismatch/);
+ assert.throws(()=>manualStore(db,'other'),/invalid_source/);
+});
+
+import vm from 'node:vm';
+import {readFile,access} from 'node:fs/promises';
+import {setTimeout as delay} from 'node:timers/promises';
+import {catalog} from '../catalog.mjs';
+const moduleFrom=src=>import('data:text/javascript;base64,'+Buffer.from(src).toString('base64'));
+const {resolveQuestion}=await moduleFrom(assets['/mobile/search.js'][1]);
+const {topics}=await moduleFrom(await (await mobileRoute(new Request('https://example.test/mobile/data.js'),{},assert.fail)).text());
+function launch(db,online){
+ const requests=[];
+ function element(){return {children:[],value:'',textContent:'',addEventListener(name,fn){this['on'+name]=fn},
+  append(...nodes){this.children.push(...nodes)},replaceChildren(){this.children=[];this.textContent=''},
+  showModal(){this.open=true},close(){this.open=false;this.onclose()},scrollIntoView(){}}}
+ const nodes=new Map([...assets['/mobile/'][1].matchAll(/ id="([^"]+)"/g)].map(m=>[m[1],element()]));
+ const el=id=>{assert.ok(nodes.has(id),id);return nodes.get(id)};
+ const context={document:{getElementById:el,createElement:element},window:element(),navigator:{onLine:online},
+  indexedDB:db,topics,resolveQuestion,readManual,searchManual,manualStore,Blob,AbortSignal,AbortController,setTimeout,clearTimeout,
+  fetch:async(url,options)=>{
+   requests.push([url,options.body]);
+   if(url==='/mobile/ask')return Response.json({answer:catalog[JSON.parse(options.body).intent].local});
+   return Response.json({ok:true});
+  }};
+ vm.runInNewContext(assets['/mobile/app.js'][1].replace(/^import .*?;$/gm,''),context);
+ return {el,requests,type:q=>{el('question').value=q;el('question').oninput()}};
+}
+test('app clears stale matches and sends only selected intent on explicit click',async()=>{
+ const {el,type,requests}=launch(fakeDB(),true);await delay(5);
+ assert.equal(el('activation-fields').hidden,true);
+ type('Надолнина');type('Темпомат');assert.equal(el('topic').value,'scc-operation');
+ assert.equal(requests.length,1);
+ await el('ask').onclick();
+ assert.deepEqual(requests[1],['/mobile/ask','{"intent":"scc-operation"}']);
+ assert.equal(el('airesult').hidden,false);
+ type('After-Blow');assert.equal(el('airesult').hidden,true);assert.equal(el('ask').disabled,true);
+ await el('ask').onclick();assert.equal(requests.length,2);
+ type('');assert.equal(el('result').hidden,true);
+});
+
+const privatePath=id=>new URL('../../.tucson-local/'+id+'.json',import.meta.url);
+const available=await Promise.all(['EU-MY25','MK-MY26'].map(id=>access(privatePath(id)).then(()=>true,()=>false)));
+test('private files, automatic search, offline restore, citations, paging and removal',{skip:!available.every(Boolean)},async()=>{
+ const db=fakeDB();
+ let {el,requests}=launch(db,false);await delay(5);
+ for(const [key,id] of [['manual','EU-MY25'],['dealer','MK-MY26']]){
+  const file=new Blob([await readFile(privatePath(id))]);
+  await assert.rejects(readManual(file,key==='manual'?'MK-MY26':'EU-MY25'),/source_hash_mismatch/);
+  el(key+'-remember').checked=true;el(key+'-file').files=[file];el(key+'-file').onchange();
+  await waitFor(()=>!el(key+'-file').disabled);
+  assert.match(el(key+'-status').textContent,/зачуван/);
+ }
+ assert.deepEqual(requests,[]);
+ const offline=launch(db,false);el=offline.el;
+ await waitFor(()=>el('saved').textContent.includes('MK-MY26')&&el('saved').textContent.includes('EU-MY25'));
+ for(const [q,page] of [['Надолнина',308],['Темпомат',448]]){
+  offline.type(q);await waitFor(()=>el('manual-results').children.length);
+  const first=el('manual-results').children[0];
+  assert.ok(first.children[0].textContent.includes('PDF-'+page));
+  first.children[2].onclick();assert.equal(el('page').value,page);
+  el('next').onclick();assert.equal(el('page').value,page+1);
+  el('prev').onclick();assert.equal(el('page').value,page);el('close').onclick();
+ }
+ offline.type('After-Blow');await delay(280);assert.equal(el('manual-results').children.length,0);
+ el('topic').value='fuel';el('topic').onchange();
+ el('claims').children[1].children[0].onclick();assert.match(el('page-title').textContent,/MK-MY26 · PDF 2/);
+ assert.equal(el('next').disabled,true);el('close').onclick();
+ for(const k of ['manual','dealer']){
+  el(k+'-remember').checked=false;el(k+'-remember').onchange();
+  await waitFor(()=>el(k+'-status').textContent.includes('меморија'));
+  el(k+'-remember').checked=true;el(k+'-remember').onchange();
+  await waitFor(()=>el(k+'-status').textContent.includes('зачуван'));
+  await el(k+'-clear').onclick();
+ }
+ assert.deepEqual(offline.requests,[]);
+ const fresh=launch(db,false);await delay(10);assert.match(fresh.el('saved').textContent,/Нема/);
+});
+async function waitFor(fn){
+ for(let i=0;i<150;i++){if(fn())return;await delay(15)}
+ assert.fail('state change timed out');
+}
