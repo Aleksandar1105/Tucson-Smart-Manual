@@ -163,3 +163,26 @@ test('39 merged topics resolve without alias collisions; local facts cite dealer
  for(const [id,t] of Object.entries(merged))for(const alias of t.aliases)assert.equal(resolveQuestion(alias,merged),id,alias);
  for(const t of Object.values(local))assert.deepEqual(t.claims.flatMap(c=>c.sources),['MK-MY26:PDF-2']);
 });
+
+test('UX2 views and quick categories are local and retain assistant state',async()=>{
+ const {el,requests}=launch(fakeDB(),false);await delay(5);
+ assert.equal(el('assistant-view').hidden,false);
+ assert.equal(el('sources').hidden,true);assert.equal(el('ai-access').hidden,true);
+ el('cat-power').onclick();assert.equal(el('category-panel').hidden,false);
+ assert.equal(el('category-topics').children.length,5);
+ el('category-topics').children[0].onclick();
+ assert.equal(el('topic').value,'fuel');assert.equal(el('result').hidden,false);
+ assert.equal(el('ask').disabled,true);assert.equal(el('contextual-ai').hidden,false);
+ el('nav-documents').onclick();assert.equal(el('assistant-view').hidden,true);assert.equal(el('sources').hidden,false);
+ el('nav-settings').onclick();assert.equal(el('ai-access').hidden,false);assert.equal(el('sources').hidden,true);
+ el('nav-assistant').onclick();assert.equal(el('assistant-view').hidden,false);assert.equal(el('topic').value,'fuel');
+ el('claims').children[1].children[0].onclick();
+ assert.equal(el('sources').hidden,false);assert.equal(el('dealer-settings').open,true);
+ assert.deepEqual(requests,[]);
+});
+test('UX2 online action is contextual and local-only topics never enable AI',async()=>{
+ const {el,type,requests}=launch(fakeDB(),true);await delay(5);
+ type('ECM mirror');assert.equal(el('contextual-ai').hidden,true);assert.equal(el('ask').disabled,true);
+ type('Темпомат');assert.equal(el('contextual-ai').hidden,false);assert.equal(el('ask').disabled,false);
+ await el('ask').onclick();assert.deepEqual(requests[1],['/mobile/ask','{"intent":"scc-operation"}']);
+});

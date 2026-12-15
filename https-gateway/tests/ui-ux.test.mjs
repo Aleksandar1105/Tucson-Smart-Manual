@@ -16,5 +16,18 @@ test('UX1 local assets and accessible theme settings',()=>{
  assert.match(css,/prefers-color-scheme:dark/);
  assert.match(css,/prefers-reduced-motion:reduce/);
  assert.match(css,/focus-visible/);
- assert.match(assets['/mobile/sw.js'][1],/v309-6/);
+ assert.match(assets['/mobile/sw.js'][1],/v309-7/);
+});
+
+test('UX2 maps each of the 39 topics to one category and keeps AI setup separate',()=>{
+ const map=JSON.parse(app.match(/const categoryTopics=(.*);/)[1]);
+ const mapped=Object.values(map).flatMap(group=>group.slice(1));
+ assert.equal(Object.keys(map).length,6);assert.equal(mapped.length,39);assert.equal(new Set(mapped).size,39);
+ for(const id of Object.keys(map))assert.ok(html.includes('id="cat-'+id+'"'));
+ assert.match(html,/<div id="assistant-view">/);
+ assert.match(html,/<section id="sources" hidden>/);
+ assert.match(html,/<section id="ai-access" hidden>/);
+ assert.match(html,/<section id="contextual-ai" hidden>/);
+ assert.match(css,/\.bottom-nav\{position:fixed/);
+ assert.match(app,/showView\('documents'\);doc.settings.open=true/);
 });
