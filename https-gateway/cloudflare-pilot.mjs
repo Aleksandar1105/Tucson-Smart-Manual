@@ -30,7 +30,17 @@ export function assess(id,raw){
  if(a.status!=='answered'||a.claims.length<1||a.claims.length>3)return {pass:false,reason:'answer_expected'};
  if(!a.claims.every(x=>x&&Object.keys(x).sort().join(',')==='sources,text'&&typeof x.text==='string'&&x.text.length<=800&&/[\u0400-\u04ff]{3}/u.test(x.text)&&Array.isArray(x.sources)&&x.sources.length>0&&x.sources.every(s=>allowed.has(s))))return {pass:false,reason:'language_or_citation'};
  const answer=a.claims.map(x=>x.text).join(' ');
- const numbers=answer.match(/\d+/g)??[];
+ // This is a fixture-specific numeric check, not a general semantic verifier.
+ const normalized=answer.normalize('NFC').toLowerCase();
+ const numbers=normalized.match(/\d+/g)??[];
+ if(id==='market'){
+  const words=Object.freeze({еден:'1',една:'1',едно:'1',две:'2',два:'2',три:'3',четири:'4',пет:'5',шест:'6',седум:'7',осум:'8',девет:'9',десет:'10',едностепен:'1',двостепен:'2',тристепен:'3',четиристепен:'4',петстепен:'5',шестстепен:'6',седумстепен:'7',осумстепен:'8',деветстепен:'9',десетстепен:'10'});
+  for(const word of normalized.match(/\p{L}+/gu)??[]){
+   const stem=word.replace(/(степен)(?:иот|и|а|о)$/u,'$1');
+   if(Object.hasOwn(words,stem))numbers.push(words[stem]);
+  }
+  if(/(?:^|[^\p{L}])(?:не|нема|ниту|можеби)(?:$|[^\p{L}])/u.test(normalized))return {pass:false,reason:'market_ambiguity'};
+ }
  if(!numbers.includes(c.required)||numbers.some(n=>n!==c.required))return {pass:false,reason:'number_check'};
  return {pass:true,reason:'structural_and_numeric_check',answer};
 }

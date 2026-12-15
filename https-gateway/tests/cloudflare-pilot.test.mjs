@@ -39,3 +39,12 @@ test('JSON mode, disabled reasoning, strict parsing and structured objects',()=>
  assert.equal(assess('capacity','explanation '+valid).pass,false);
  assert.equal(assess('capacity',JSON.parse(answer('Резервоарот има 54 литри.',['S1']))).pass,false);
 });
+
+test('market numeric validation accepts observed Macedonian wording, rejects mixed variants',()=>{
+ const observed='{"status":"answered","claims":[{"text":"За пазар А е наменет шестстепен менувач.","sources":["S2"]}]}';
+ assert.equal(assess('market',observed).pass,true);
+ for(const text of ['Има шест степени.','Има шестстепен менувач.','Шестстепениот менувач е за пазар А.','Има 6 степени.'])assert.equal(assess('market',answer(text,['S2'])).pass,true);
+ for(const text of ['Има осумстепен менувач.','Има 6 и осум степени.','Има шестстепен и осумстепен менувач.','Нема шестстепен менувач.','Можеби има 6 степени.','Има менувач.'])assert.equal(assess('market',answer(text,['S2'])).pass,false);
+ assert.equal(assess('market',answer('Има шестстепен менувач.',['S3'])).pass,false);
+ assert.equal(assess('market',answer('Има шестстепен менувач.',['S2','S3'])).pass,false);
+});
