@@ -51,3 +51,9 @@ No API keys in source, browser bundles, or public Git history. Local model downl
 ## V3.0.3B7 — pilot evaluation
 - Operator: e44e912 82/82 regression, Flash-Lite 5/6 live structural PASS, no transport failure in this run. Camera false refusal; DCT reverse omitted. Flash-Lite preferred preview candidate; Hydrogen comparison candidate only. Scoped prompt patch local regression 84/84; targeted live review pending.
 - Next: local chat preview with explicit source citations, verified factual responses and unavailable-state handling. Expand beyond four fixed cases before production; require rights review, authenticated HTTPS, cost/quota controls, mobile QA. Do not modify V2.2 deployment.
+
+## V3.0.8 private release candidate
+
+- Implemented offline text reading and citation navigation for both local sources, automatic EU retrieval, independent storage controls and Macedonian question variants. The cloud service remains limited to 29 reviewed intents.
+- 190/190 local checks passed with original fixtures. Deployment verification rehearsed with mocked services. See https-gateway/README.md for details.
+- Remaining release checks include the real Worker update, Samsung offline relaunch and a live cited response. Preserve V2.2 and keep all source files private. MY25 applicability to MY26 and redistribution rights remain unconfirmed.
